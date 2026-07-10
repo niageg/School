@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Digital Hub Pro</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ── TOKENS ── */
+:root {
+  --ink:     #0f1923;
+  --sky:     #1a6ff4;
+  --sky-lt:  #e8f1fe;
+  --sky-dk:  #1255c4;
+  --jade:    #05c98a;
+  --amber:   #f59e0b;
+  --rose:    #ef4444;
+  --surface: #f7f9fc;
+  --card:    #ffffff;
+  --border:  #e2e8f0;
+  --muted:   #64748b;
+  --r:       12px;
+  --shadow:  0 2px 12px rgba(15,25,35,.08);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--surface);
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+header {
+  background: var(--ink);
+  padding: 0 24px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 1px 0 rgba(255,255,255,.06);
+}
+
+.logo {
+  font-family: 'Sora', sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: #fff;
+  letter-spacing: -.01em;
+}
+.logo span { color: var(--sky); }
+
+nav { display: flex; gap: 4px; }
+
+nav button {
+  background: transparent;
+  border: none;
+  color: rgba(255,255,255,.55);
+  font-family: 'Inter', sans-serif;
+  font-size: .82rem;
+  font-weight: 500;
+  padding: 6px 13px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all .15s;
+}
+nav button:hover { background: rgba(255,255,255,.08); color: #fff; }
+nav button.active-nav { background: var(--sky); color: #fff; }
+
+/* ── PAGES ── */
+.page { display: none; max-width: 900px; margin: 0 auto; padding: 32px 20px; }
+.page.active { display: block; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 28px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+
+h2 { font-family: 'Sora', sans-serif; font-size: 1.4rem; font-weight: 700; margin-bottom: 6px; }
+h3 { font-family: 'Sora', sans-serif; font-size: 1.1rem; font-weight: 600; margin-bottom: 16px; }
+p  { color: var(--muted); line-height: 1.6; font-size: .9rem; }
+
+/* ── FORM ELEMENTS ── */
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: .8rem; font-weight: 500; margin-bottom: 5px; color: var(--ink); }
+
+input, select {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: .9rem;
+  background: var(--surface);
+  color: var(--ink);
+  transition: border-color .15s;
+  outline: none;
+}
+input:focus, select:focus { border-color: var(--sky); background: #fff; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-family: 'Inter', sans-serif;
+  font-size: .88rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .15s;
+}
+.btn-primary   { background: var(--sky); color: #fff; }
+.btn-primary:hover { background: var(--sky-dk); }
+.btn-secondary { background: var(--sky-lt); color: var(--sky-dk); }
+.btn-secondary:hover { background: #d4e6fd; }
+.btn-danger    { background: #fee2e2; color: var(--rose); }
+.btn-danger:hover { background: #fecaca; }
+.btn-jade      { background: #d1fae5; color: #065f46; }
+.btn-jade:hover{ background: #a7f3d0; }
+.btn + .btn    { margin-left: 8px; }
+
+/* ── TOAST ── */
+#toast {
+  position: fixed;
+  bottom: 28px; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  background: var(--ink);
+  color: #fff;
+  padding: 11px 22px;
+  border-radius: 8px;
+  font-size: .87rem;
+  z-index: 999;
+  transition: transform .3s ease;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+#toast.success { background: #065f46; }
+#toast.error   { background: #7f1d1d; }
+
+/* ── BADGES ── */
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: .75rem;
+  font-weight: 600;
+}
+.badge-blue   { background: var(--sky-lt); color: var(--sky-dk); }
+.badge-green  { background: #d1fae5; color: #065f46; }
+.badge-amber  { background: #fef3c7; color: #92400e; }
+
+/* ── HOME ── */
+.hero {
+  background: linear-gradient(135deg, var(--ink) 0%, #1a2d4a 100%);
+  border-radius: var(--r);
+  padding: 48px 36px;
+  color: #fff;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  right: -40px; top: -40px;
+  width: 260px; height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(26,111,244,.35) 0%, transparent 70%);
+}
+.hero h1 {
+  font-family: 'Sora', sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 10px;
+}
+.hero h1 span { color: var(--sky); }
+.hero p { color: rgba(255,255,255,.65); font-size: .95rem; max-width: 480px; margin-bottom: 24px; }
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+.service-tile {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 20px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.service-tile .icon { font-size: 2rem; margin-bottom: 8px; }
+.service-tile h4 { font-family: 'Sora', sans-serif; font-size: .95rem; font-weight: 600; margin-bottom: 4px; }
+.service-tile p { font-size: .8rem; }
+
+/* ── AUTH ── */
+.auth-wrap { max-width: 420px; margin: 0 auto; }
+.tabs { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 24px; }
+.tab-btn {
+  flex: 1; background: none; border: none; padding: 11px;
+  font-family: 'Inter', sans-serif; font-size: .9rem; font-weight: 500;
+  color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent;
+  margin-bottom: -2px; transition: all .15s;
+}
+.tab-btn.active { color: var(--sky); border-bottom-color: var(--sky); }
+
+/* ── DASHBOARD ── */
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.stat-box { background: var(--sky-lt); border-radius: 10px; padding: 16px; text-align: center; }
+.stat-box .num { font-family: 'Sora', sans-serif; font-size: 1.7rem; font-weight: 700; color: var(--sky-dk); }
+.stat-box .lbl { font-size: .75rem; color: var(--muted); margin-top: 2px; }
+
+.booking-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: .88rem;
+}
+.booking-item:last-child { border-bottom: none; }
+.booking-item .svc { font-weight: 500; }
+.booking-item .time { color: var(--muted); font-size: .78rem; }
+
+.empty-state { text-align: center; padding: 32px 0; }
+.empty-state .icon { font-size: 2.5rem; margin-bottom: 10px; }
+
+/* ── CBT ── */
+.cbt-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.timer-ring {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: conic-gradient(var(--sky) var(--prog, 100%), var(--border) 0);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Sora', sans-serif; font-weight: 700; font-size: .95rem;
+  position: relative;
+}
+.timer-ring::after {
+  content: '';
+  position: absolute;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--card);
+}
+.timer-num { position: relative; z-index: 1; }
+
+.progress-bar { background: var(--border); border-radius: 4px; height: 5px; margin-bottom: 24px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--sky); border-radius: 4px; transition: width .3s; }
+
+.q-num { font-size: .78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 8px; }
+.q-text { font-family: 'Sora', sans-serif; font-size: 1.1rem; font-weight: 600; line-height: 1.45; margin-bottom: 24px; }
+
+.options { display: flex; flex-direction: column; gap: 10px; }
+.opt-btn {
+  width: 100%; padding: 13px 18px;
+  background: var(--surface); border: 2px solid var(--border);
+  border-radius: 10px; font-family: 'Inter', sans-serif;
+  font-size: .9rem; text-align: left; cursor: pointer;
+  transition: all .15s; display: flex; align-items: center; gap: 12px;
+}
+.opt-btn:hover { border-color: var(--sky); background: var(--sky-lt); }
+.opt-btn.correct { border-color: var(--jade); background: #d1fae5; }
+.opt-btn.wrong   { border-color: var(--rose); background: #fee2e2; }
+.opt-btn.disabled { pointer-events: none; }
+.opt-label {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--border); display: flex; align-items: center;
+  justify-content: center; font-size: .75rem; font-weight: 700;
+  flex-shrink: 0;
+}
+
+.score-card {
+  text-align: center; padding: 32px 20px;
+}
+.score-ring {
+  width: 100px; height: 100px; border-radius: 50%;
+  margin: 0 auto 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Sora', sans-serif; font-size: 1.8rem; font-weight: 700;
+}
+.score-ring.pass { background: #d1fae5; color: #065f46; border: 3px solid var(--jade); }
+.score-ring.fail { background: #fee2e2; color: #7f1d1d; border: 3px solid var(--rose); }
+
+/* ── ADMIN ── */
+.admin-gate { max-width: 380px; margin: 0 auto; text-align: center; }
+.admin-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 20px; }
+.admin-stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; text-align: center; }
+.admin-stat .n { font-family: 'Sora', sans-serif; font-size: 1.5rem; font-weight: 700; color: var(--sky-dk); }
+.admin-stat .l { font-size: .75rem; color: var(--muted); }
+
+table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+th { text-align: left; font-size: .75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; padding: 8px 12px; border-bottom: 2px solid var(--border); }
+td { padding: 11px 12px; border-bottom: 1px solid var(--border); }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: var(--surface); }
+
+@media(max-width:600px){
+  .hero h1 { font-size: 1.5rem; }
+  nav button { padding: 6px 9px; font-size: .75rem; }
+  .admin-stats { grid-template-columns: repeat(2,1fr); }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Digital<span>Hub</span> Pro</div>
+  <nav id="mainNav">
+    <button onclick="show('home')" data-page="home" class="active-nav">Home</button>
+    <button onclick="show('auth')" data-page="auth" id="authNavBtn">Sign in</button>
+    <button onclick="show('dashboard')" data-page="dashboard" id="dashNavBtn" style="display:none">Dashboard</button>
+    <button onclick="show('cbt')" data-page="cbt">Exams</button>
+    <button onclick="show('admin')" data-page="admin">Admin</button>
+  </nav>
+</header>
+
+<div id="toast"></div>
+
+<!-- ═══════════ HOME ═══════════ -->
+<div id="home" class="page active">
+  <div class="hero">
+    <h1>Your campus<br><span>digital centre.</span></h1>
+    <p>CBT exams, training programmes, printing, and school services — all in one place.</p>
+    <button class="btn btn-primary" onclick="show('auth')">Get started →</button>
+  </div>
+  <div class="services-grid">
+    <div class="service-tile"><div class="icon">📝</div><h4>CBT Exams</h4><p>Practice & mock tests</p></div>
+    <div class="service-tile"><div class="icon">🖨️</div><h4>Printing</h4><p>Documents & ID cards</p></div>
+    <div class="service-tile"><div class="icon">📚</div><h4>Training</h4><p>Skills & certification</p></div>
+    <div class="service-tile"><div class="icon">🏫</div><h4>School Services</h4><p>Results, forms & more</p></div>
+  </div>
+</div>
+
+<!-- ═══════════ AUTH ═══════════ -->
+<div id="auth" class="page">
+  <div class="auth-wrap">
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('login')">Sign in</button>
+        <button class="tab-btn" onclick="switchTab('register')">Create account</button>
+      </div>
+
+      <!-- LOGIN -->
+      <div id="loginForm">
+        <div class="field"><label>Full name</label><input id="loginName" placeholder="Your name"></div>
+        <div class="field"><label>Password</label><input id="loginPass" type="password" placeholder="••••••••"></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="login()">Sign in</button>
+      </div>
+
+      <!-- REGISTER -->
+      <div id="registerForm" style="display:none">
+        <div class="field"><label>Full name</label><input id="regName" placeholder="Your name"></div>
+        <div class="field"><label>Email</label><input id="regEmail" type="email" placeholder="you@example.com"></div>
+        <div class="field"><label>Password</label><input id="regPass" type="password" placeholder="Min 6 characters"></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="register()">Create account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ DASHBOARD ═══════════ -->
+<div id="dashboard" class="page">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">
+      <div>
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:2px">Signed in as</p>
+        <h2 id="dashName">—</h2>
+      </div>
+      <button class="btn btn-danger" onclick="logout()">Sign out</button>
+    </div>
+  </div>
+
+  <div class="stat-row" id="dashStats"></div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h3 style="margin:0">Book a service</h3>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <select id="serviceSelect" style="flex:1;min-width:160px">
+        <option value="">Choose a service…</option>
+        <option>CBT Exam</option>
+        <option>Document Printing</option>
+        <option>Skills Training</option>
+        <option>School Services</option>
+        <option>ID Card Printing</option>
+      </select>
+      <button class="btn btn-jade" onclick="bookService()">Book now</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>My bookings</h3>
+    <div id="myBookings"></div>
+  </div>
+</div>
+
+<!-- ═══════════ CBT ═══════════ -->
+<div id="cbt" class="page">
+  <div class="card" id="cbtStart">
+    <h3>CBT Exam System</h3>
+    <p style="margin-bottom:20px">Test your knowledge. 10 questions · 15 seconds each. Select a subject below.</p>
+    <div class="field">
+      <label>Subject</label>
+      <select id="subjectSelect">
+        <option value="general">General Knowledge</option>
+        <option value="math">Mathematics</option>
+        <option value="english">English</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" onclick="startCBT()">Start exam →</button>
+    <div id="pastScores" style="margin-top:20px"></div>
+  </div>
+
+  <div class="card" id="cbtExam" style="display:none">
+    <div class="cbt-header">
+      <div>
+        <div class="q-num" id="qNum">Question 1 of 10</div>
+      </div>
+      <div class="timer-ring" id="timerRing">
+        <span class="timer-num" id="timerNum">15</span>
+      </div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="options"></div>
+  </div>
+
+  <div class="card score-card" id="cbtResult" style="display:none">
+    <div class="score-ring" id="scoreRing"></div>
+    <h2 id="scoreTitle"></h2>
+    <p id="scoreMsg" style="margin:8px 0 24px"></p>
+    <button class="btn btn-primary" onclick="restartCBT()">Try again</button>
+    <button class="btn btn-secondary" onclick="show('dashboard')" style="margin-left:8px">Dashboard</button>
+  </div>
+</div>
+
+<!-- ═══════════ ADMIN ═══════════ -->
+<div id="admin" class="page">
+  <div class="card admin-gate" id="adminGate">
+    <div style="font-size:2.5rem;margin-bottom:12px">🔐</div>
+    <h3>Admin access</h3>
+    <p style="margin-bottom:20px">Enter the admin PIN to continue.</p>
+    <div class="field"><input id="adminPin" type="password" placeholder="PIN" style="text-align:center;letter-spacing:.2em"></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="checkAdmin()">Unlock</button>
+  </div>
+
+  <div id="adminPanel" style="display:none">
+    <div class="admin-stats" id="adminStats"></div>
+    <div class="card">
+      <h3>All bookings</h3>
+      <div id="allBookingsTable"></div>
+    </div>
+    <div class="card">
+      <h3>Registered users</h3>
+      <div id="usersTable"></div>
+    </div>
+    <button class="btn btn-danger" style="margin-top:8px" onclick="lockAdmin()">Lock admin</button>
+  </div>
+</div>
+
+<script>
+/* ─── STATE ─── */
+const ADMIN_PIN = "1234";
+let adminUnlocked = false;
+
+/* ─── TOAST ─── */
+function toast(msg, type="") {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = type ? `show ${type}` : 'show';
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.className = '', 2800);
+}
+
+/* ─── NAVIGATION ─── */
+function show(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => {
+    b.classList.toggle('active-nav', b.dataset.page === id);
+  });
+  if (id === 'dashboard') loadDashboard();
+  if (id === 'admin') loadAdmin();
+  if (id === 'cbt') loadPastScores();
+}
+
+/* ─── AUTH ─── */
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach((b,i) =>
+    b.classList.toggle('active', (i===0) === (tab==='login')));
+  document.getElementById('loginForm').style.display    = tab==='login'    ? '' : 'none';
+  document.getElementById('registerForm').style.display = tab==='register' ? '' : 'none';
+}
+
+function getUsers() { return JSON.parse(localStorage.getItem('dhp_users') || '[]'); }
+function saveUsers(u) { localStorage.setItem('dhp_users', JSON.stringify(u)); }
+function currentUser() { return localStorage.getItem('dhp_session') || null; }
+
+function register() {
+  const name  = document.getElementById('regName').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pass  = document.getElementById('regPass').value;
+  if (!name || !email || !pass) return toast('Fill in all fields', 'error');
+  if (pass.length < 6) return toast('Password must be at least 6 characters', 'error');
+  const users = getUsers();
+  if (users.find(u => u.name.toLowerCase() === name.toLowerCase()))
+    return toast('That name is already registered', 'error');
+  users.push({ name, email, pass, joined: Date.now() });
+  saveUsers(users);
+  toast('Account created — sign in now', 'success');
+  switchTab('login');
+  document.getElementById('loginName').value = name;
+}
+
+function login() {
+  const name = document.getElementById('loginName').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if (!name || !pass) return toast('Enter your name and password', 'error');
+  const users = getUsers();
+  const user = users.find(u => u.name.toLowerCase() === name.toLowerCase() && u.pass === pass);
+  if (!user) return toast('Name or password is incorrect', 'error');
+  localStorage.setItem('dhp_session', user.name);
+  updateNavForAuth(true);
+  toast(`Welcome back, ${user.name}!`, 'success');
+  show('dashboard');
+}
+
+function logout() {
+  localStorage.removeItem('dhp_session');
+  updateNavForAuth(false);
+  toast('Signed out');
+  show('home');
+}
+
+function updateNavForAuth(loggedIn) {
+  document.getElementById('authNavBtn').style.display = loggedIn ? 'none' : '';
+  document.getElementById('dashNavBtn').style.display = loggedIn ? '' : 'none';
+  if (loggedIn) document.getElementById('authNavBtn').textContent = 'Sign in';
+}
+
+// Restore session on load
+if (currentUser()) updateNavForAuth(true);
+
+/* ─── BOOKINGS ─── */
+function getBookings() { return JSON.parse(localStorage.getItem('dhp_bookings') || '[]'); }
+function saveBookings(b) { localStorage.setItem('dhp_bookings', JSON.stringify(b)); }
+
+function bookService() {
+  const svc = document.getElementById('serviceSelect').value;
+  if (!svc) return toast('Choose a service first', 'error');
+  const user = currentUser();
+  if (!user) return toast('Sign in to book a service', 'error');
+  const bookings = getBookings();
+  bookings.push({ user, service: svc, date: Date.now(), id: Date.now() });
+  saveBookings(bookings);
+  document.getElementById('serviceSelect').value = '';
+  toast(`${svc} booked!`, 'success');
+  loadDashboard();
+}
+
+/* ─── DASHBOARD ─── */
+function loadDashboard() {
+  const user = currentUser();
+  if (!user) return;
+  document.getElementById('dashName').textContent = user;
+
+  const bookings = getBookings().filter(b => b.user === user);
+  const scores   = JSON.parse(localStorage.getItem('dhp_scores') || '[]').filter(s => s.user === user);
+
+  // Stats
+  const best = scores.length ? Math.max(...scores.map(s => s.pct)) : 0;
+  document.getElementById('dashStats').innerHTML = `
+    <div class="stat-box"><div class="num">${bookings.length}</div><div class="lbl">Bookings</div></div>
+    <div class="stat-box"><div class="num">${scores.length}</div><div class="lbl">Exams taken</div></div>
+    <div class="stat-box"><div class="num">${best}%</div><div class="lbl">Best score</div></div>
+  `;
+
+  // Bookings list
+  const el = document.getElementById('myBookings');
+  if (!bookings.length) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">📋</div><p>No bookings yet — book a service above.</p></div>`;
+    return;
+  }
+  el.innerHTML = bookings.slice().reverse().map(b => `
+    <div class="booking-item">
+      <div><div class="svc">${b.service}</div><div class="time">${fmtDate(b.date)}</div></div>
+      <span class="badge badge-blue">Confirmed</span>
+    </div>`).join('');
+}
+
+function fmtDate(ts) {
+  return new Date(ts).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' });
+}
+
+/* ─── CBT ─── */
+const QDB = {
+  general: [
+    {q:"Capital of Nigeria?",          a:["Lagos","Abuja","Kano","Ibadan"],         c:1},
+    {q:"Which continent is Nigeria in?",a:["Asia","Europe","Africa","America"],      c:2},
+    {q:"How many states in Nigeria?",   a:["30","36","40","42"],                      c:1},
+    {q:"Largest ocean on Earth?",       a:["Atlantic","Indian","Pacific","Arctic"],   c:2},
+    {q:"Who invented the telephone?",   a:["Edison","Bell","Tesla","Morse"],          c:1},
+    {q:"Chemical symbol for water?",    a:["H2O","CO2","NaCl","O2"],                 c:0},
+    {q:"How many sides does a hexagon have?", a:["5","6","7","8"],                   c:1},
+    {q:"Closest planet to the Sun?",    a:["Venus","Earth","Mars","Mercury"],         c:3},
+    {q:"Which animal is the fastest?",  a:["Lion","Horse","Cheetah","Eagle"],         c:2},
+    {q:"Year Nigeria gained independence?",a:["1958","1960","1963","1965"],           c:1},
+  ],
+  math: [
+    {q:"2 + 2 × 2 = ?",        a:["8","6","4","2"],       c:1},
+    {q:"√144 = ?",              a:["10","11","12","13"],   c:2},
+    {q:"15% of 200 = ?",        a:["25","30","35","40"],   c:1},
+    {q:"2³ = ?",                a:["6","8","10","12"],     c:1},
+    {q:"Area of a circle (r=7)?",a:["154","143","148","160"],c:0},
+    {q:"Factor of 36 not 48?",  a:["12","9","6","4"],      c:1},
+    {q:"0.5 × 0.5 = ?",        a:["1","0.5","0.25","0.1"],c:2},
+    {q:"LCM of 4 and 6?",       a:["8","10","12","24"],    c:2},
+    {q:"(-3)² = ?",             a:["-9","6","9","-6"],     c:2},
+    {q:"23 + 47 + 30 = ?",      a:["90","95","100","105"], c:2},
+  ],
+  english: [
+    {q:"Opposite of 'ancient'?", a:["Old","Modern","Antique","Vintage"],    c:1},
+    {q:"Plural of 'child'?",     a:["Childs","Children","Childes","Childern"],c:1},
+    {q:"'She ___ to school.'",   a:["go","goes","gone","going"],             c:1},
+    {q:"Synonym for 'happy'?",   a:["Sad","Angry","Joyful","Tired"],         c:2},
+    {q:"Past tense of 'run'?",   a:["Runned","Ranned","Ran","Running"],      c:2},
+    {q:"Which is a noun?",       a:["Quickly","Run","Blue","Happiness"],      c:3},
+    {q:"Antonym of 'begin'?",    a:["Start","End","Continue","Pause"],        c:1},
+    {q:"'The dog ___ loudly.'",  a:["bark","barking","barked","barks"],       c:3},
+    {q:"Correct spelling?",      a:["Recieve","Receive","Receve","Reiceive"],  c:1},
+    {q:"Adjective in 'big red car'?",a:["car","red","a","the"],               c:1},
+  ]
+};
+
+let cState = { qs:[], idx:0, score:0, time:0, timer:null, answered:false };
+
+function startCBT() {
+  const subject = document.getElementById('subjectSelect').value;
+  cState.qs = shuffle([...QDB[subject]]).slice(0,10);
+  cState.idx = 0; cState.score = 0; cState.answered = false;
+  document.getElementById('cbtStart').style.display  = 'none';
+  document.getElementById('cbtResult').style.display = 'none';
+  document.getElementById('cbtExam').style.display   = '';
+  showQ();
+}
+
+function shuffle(arr) { return arr.sort(() => Math.random() - .5); }
+
+function showQ() {
+  cState.answered = false;
+  clearInterval(cState.timer);
+  cState.time = 15;
+  const q = cState.qs[cState.idx];
+  const total = cState.qs.length;
+  const pct = ((cState.idx) / total * 100).toFixed(0);
+
+  document.getElementById('qNum').textContent   = `Question ${cState.idx+1} of ${total}`;
+  document.getElementById('qText').textContent  = q.q;
+  document.getElementById('progressFill').style.width = pct + '%';
+  updateTimer(15, 15);
+
+  const labels = ['A','B','C','D'];
+  document.getElementById('options').innerHTML = q.a.map((opt,i) => `
+    <button class="opt-btn" onclick="ans(${i})" id="opt${i}">
+      <span class="opt-label">${labels[i]}</span> ${opt}
+    </button>`).join('');
+
+  cState.timer = setInterval(() => {
+    cState.time--;
+    updateTimer(cState.time, 15);
+    if (cState.time <= 0) { clearInterval(cState.timer); autoNext(); }
+  }, 1000);
+}
+
+function updateTimer(t, max) {
+  document.getElementById('timerNum').textContent = t;
+  const pct = (t / max * 100).toFixed(0);
+  document.getElementById('timerRing').style.setProperty('--prog', pct + '%');
+  document.getElementById('timerRing').style.color = t <= 5 ? 'var(--rose)' : 'var(--ink)';
+}
+
+function autoNext() {
+  if (!cState.answered) {
+    // mark correct answer
+    const c = cState.qs[cState.idx].c;
+    document.getElementById('opt'+c)?.classList.add('correct');
+    document.querySelectorAll('.opt-btn').forEach(b => b.classList.add('disabled'));
+  }
+  setTimeout(nextQ, 600);
+}
+
+function ans(i) {
+  if (cState.answered) return;
+  cState.answered = true;
+  clearInterval(cState.timer);
+  const correct = cState.qs[cState.idx].c;
+  const isRight = i === correct;
+  if (isRight) cState.score++;
+
+  document.querySelectorAll('.opt-btn').forEach((b,j) => {
+    b.classList.add('disabled');
+    if (j === correct) b.classList.add('correct');
+    if (j === i && !isRight) b.classList.add('wrong');
+  });
+  setTimeout(nextQ, 900);
+}
+
+function nextQ() {
+  cState.idx++;
+  if (cState.idx < cState.qs.length) {
+    showQ();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  clearInterval(cState.timer);
+  document.getElementById('cbtExam').style.display   = 'none';
+  document.getElementById('cbtResult').style.display = '';
+  const total = cState.qs.length;
+  const pct   = Math.round(cState.score / total * 100);
+  const pass  = pct >= 50;
+
+  document.getElementById('scoreRing').textContent  = pct + '%';
+  document.getElementById('scoreRing').className    = 'score-ring ' + (pass ? 'pass' : 'fail');
+  document.getElementById('scoreTitle').textContent = pass ? 'Well done!' : 'Keep practising';
+  document.getElementById('scoreMsg').textContent   = `You scored ${cState.score} out of ${total}.`;
+
+  // Save score
+  const user = currentUser();
+  if (user) {
+    const scores = JSON.parse(localStorage.getItem('dhp_scores') || '[]');
+    scores.push({ user, score: cState.score, total, pct, date: Date.now() });
+    localStorage.setItem('dhp_scores', JSON.stringify(scores));
+  }
+}
+
+function restartCBT() {
+  document.getElementById('cbtResult').style.display = 'none';
+  document.getElementById('cbtStart').style.display  = '';
+  loadPastScores();
+}
+
+function loadPastScores() {
+  const user = currentUser();
+  if (!user) return;
+  const scores = JSON.parse(localStorage.getItem('dhp_scores') || '[]').filter(s => s.user === user);
+  const el = document.getElementById('pastScores');
+  if (!scores.length) { el.innerHTML = ''; return; }
+  const recent = scores.slice(-5).reverse();
+  el.innerHTML = '<h3 style="margin-bottom:12px">Recent scores</h3>' +
+    recent.map(s => `
+      <div class="booking-item">
+        <span>${fmtDate(s.date)}</span>
+        <span class="badge ${s.pct>=50?'badge-green':'badge-amber'}">${s.score}/${s.total} · ${s.pct}%</span>
+      </div>`).join('');
+}
+
+/* ─── ADMIN ─── */
+function checkAdmin() {
+  if (document.getElementById('adminPin').value === ADMIN_PIN) {
+    adminUnlocked = true;
+    document.getElementById('adminGate').style.display  = 'none';
+    document.getElementById('adminPanel').style.display = '';
+    loadAdmin();
+  } else {
+    toast('Incorrect PIN', 'error');
+  }
+}
+
+function lockAdmin() {
+  adminUnlocked = false;
+  document.getElementById('adminGate').style.display  = '';
+  document.getElementById('adminPanel').style.display = 'none';
+  document.getElementById('adminPin').value = '';
+}
+
+function loadAdmin() {
+  if (!adminUnlocked) return;
+  const users    = getUsers();
+  const bookings = getBookings();
+  const scores   = JSON.parse(localStorage.getItem('dhp_scores') || '[]');
+
+  document.getElementById('adminStats').innerHTML = `
+    <div class="admin-stat"><div class="n">${users.length}</div><div class="l">Users</div></div>
+    <div class="admin-stat"><div class="n">${bookings.length}</div><div class="l">Bookings</div></div>
+    <div class="admin-stat"><div class="n">${scores.length}</div><div class="l">Exams</div></div>
+  `;
+
+  document.getElementById('allBookingsTable').innerHTML = bookings.length ?
+    `<table><thead><tr><th>User</th><th>Service</th><th>Date</th></tr></thead><tbody>
+    ${bookings.slice().reverse().map(b => `<tr><td>${b.user}</td><td>${b.service}</td><td>${fmtDate(b.date)}</td></tr>`).join('')}
+    </tbody></table>` :
+    '<p>No bookings yet.</p>';
+
+  document.getElementById('usersTable').innerHTML = users.length ?
+    `<table><thead><tr><th>Name</th><th>Email</th><th>Joined</th></tr></thead><tbody>
+    ${users.map(u => `<tr><td>${u.name}</td><td>${u.email}</td><td>${fmtDate(u.joined)}</td></tr>`).join('')}
+    </tbody></table>` :
+    '<p>No users registered yet.</p>';
+}
+</script>
+</body>
+</html>
